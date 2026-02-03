@@ -3,27 +3,27 @@ import { Book } from "./book";
 
 const library = new Library();
 
-function logSection(title: string) {
+function logSection(title: string): void {
   console.log(`\n=== ${title} ===`);
 }
 
-function logBooks(title: string) {
+function logBooks(title: string): void {
   logSection(title);
   for (const b of library.listAll()) {
     console.log(b.getInfo());
   }
 }
 
-function logAvailable(title: string) {
+function logAvailable(title: string): void {
   logSection(title);
   for (const b of library.listAvailable()) {
     console.log(b.getInfo());
   }
 }
 
-// 1) Створюємо книги
+// 1) Створюємо книги різних жанрів
 const book1 = new Book({
-  id: "1",
+  id: "b1",
   title: "The Hobbit",
   author: "J.R.R. Tolkien",
   year: 1937,
@@ -31,7 +31,7 @@ const book1 = new Book({
 });
 
 const book2 = new Book({
-  id: "2",
+  id: "b2",
   title: "1984",
   author: "George Orwell",
   year: 1949,
@@ -39,7 +39,7 @@ const book2 = new Book({
 });
 
 const book3 = new Book({
-  id: "3",
+  id: "b3",
   title: "A Brief History of Time",
   author: "Stephen Hawking",
   year: 1988,
@@ -51,70 +51,49 @@ library.add(book1);
 library.add(book2);
 library.add(book3);
 
-// 3) Перевірка помилки дубля
-try {
-  console.log("\n→ Try to add duplicate (id=2): expect 'Item already exists'");
-  library.add(book2);
-} catch (e) {
-  console.log("Expected error:", (e as Error).message);
-}
-
+// 3) Виводимо всі книги
 logBooks("All books (after add)");
 
-// 4) Позичаємо книгу 1 Alice
-console.log("\n→ Borrow book id=1 by 'Alice'");
-library.borrow("1", "Alice");
-logBooks("After borrowing book 1");
-logAvailable("Available books (book 1 must be absent)");
+// 4) Позичаємо одну книгу конкретній людині
+console.log("\n→ Borrow book id=b1 by 'Alice'");
+library.borrow("b1", "Alice");
 
-// 5) Повторна позика тієї ж книги — очікуємо 'Already borrowed by <name>'
-try {
-  console.log(
-    "\n→ Borrow book id=1 again by 'Bob': expect 'Already borrowed by Alice'"
-  );
-  library.borrow("1", "Bob");
-} catch (e) {
-  console.log("Expected error:", (e as Error).message);
-}
+// 5) Показуємо оновлений список — статус має бути [Borrowed by Alice]
+logBooks("After borrowing book b1");
+logAvailable("Available books");
 
-// 6) Повертаємо книгу 1
-console.log("\n→ Return book id=1");
-library.return("1");
-logBooks("After returning book 1");
-logAvailable("Available books (book 1 must be present)");
+// 6) Повертаємо книгу — статус має стати [Available]
+console.log("\n→ Return book id=b1");
+library.return("b1");
+logBooks("After returning book b1");
 
-// 7) Повторне повернення — очікуємо 'Already available'
-try {
-  console.log("\n→ Return book id=1 again: expect 'Already available'");
-  library.return("1");
-} catch (e) {
-  console.log("Expected error:", (e as Error).message);
-}
-
-// 8) Видалення книги 2
-console.log("\n→ Remove book id=2");
-library.remove("2");
-logBooks("After removing book 2");
-
-// 9) Видалення неіснуючої — очікуємо 'Book not found'
-try {
-  console.log("\n→ Remove non-existing book id=999: expect 'Book not found'");
-  library.remove("999");
-} catch (e) {
-  console.log("Expected error:", (e as Error).message);
-}
-
-// 10) Позичаємо книгу 3 і пробуємо видалити — очікуємо 'Cannot remove borrowed item'
-console.log("\n→ Borrow book id=3 by 'Charlie'");
-library.borrow("3", "Charlie");
-
-try {
-  console.log(
-    "\n→ Remove borrowed book id=3: expect 'Cannot remove borrowed item'"
-  );
-  library.remove("3");
-} catch (e) {
-  console.log("Expected error:", (e as Error).message);
-}
-
+// 7) Видаляємо одну книгу, показуємо фінальний список
+console.log("\n→ Remove book id=b2");
+library.remove("b2");
 logBooks("Final state");
+
+// ---- Додатково: демонстрація помилок (не обовʼязково, але корисно) ----
+
+// Дубльований id → "Item already exists"
+try {
+  console.log("\n→ Try to add duplicate (id=b3): expect 'Item already exists'");
+  library.add(book3);
+} catch (e) {
+  console.log("Expected error:", (e as Error).message);
+}
+
+// Позика неіснуючої → "Book not found"
+try {
+  console.log("\n→ Borrow missing id=missing: expect 'Book not found'");
+  library.borrow("missing", "Bob");
+} catch (e) {
+  console.log("Expected error:", (e as Error).message);
+}
+
+// Повторне повернення available → "Already available"
+try {
+  console.log("\n→ Return b1 again: expect 'Already available'");
+  library.return("b1");
+} catch (e) {
+  console.log("Expected error:", (e as Error).message);
+}
